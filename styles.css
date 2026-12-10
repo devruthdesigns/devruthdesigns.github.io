@@ -324,10 +324,10 @@ body {
   object-fit: contain;
   border-radius: 4px;
   display: block;
+  transition: opacity .45s ease, transform .45s cubic-bezier(.2,.7,.2,1);
 }
 
 .lb-spinner {
-  display: none;
   position: fixed;
   inset: 0;
   z-index: 520;
@@ -336,8 +336,16 @@ body {
   justify-content: center;
   gap: 16px;
   pointer-events: none;
+  display: flex;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .3s ease, visibility 0s linear .3s;
 }
-.lb-spinner.active { display: flex; }
+.lb-spinner.active {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .3s ease, visibility 0s;
+}
 
 /* Lightbox loader: "Ruth Designs" letters with a brand-colour shimmer */
 .loader-wrapper {
@@ -374,8 +382,10 @@ body {
     radial-gradient(circle at 55% 45%, #e84011 0%, transparent 45%);
   mask: radial-gradient(circle at 50% 50%, transparent 0%, transparent 10%, black 25%);
   -webkit-mask: radial-gradient(circle at 50% 50%, transparent 0%, transparent 10%, black 25%);
-  animation: loader-sweep 2s infinite alternate, loader-flash 4s infinite;
-  animation-timing-function: cubic-bezier(0.6, 0.8, 0.5, 1);
+}
+.lb-spinner.running .loader::after {
+  animation: loader-sweep 3.2s infinite alternate, loader-flash 6.4s infinite;
+  animation-timing-function: ease-in-out;
 }
 
 @keyframes loader-sweep {
@@ -393,26 +403,31 @@ body {
   display: inline-block;
   position: relative;
   z-index: 2;
-  opacity: 0;
-  animation: loader-letter 4s infinite linear;
-  animation-delay: calc(.1s + var(--i) * .105s);
+  opacity: .15;
+}
+.lb-spinner.running .loader-letter {
+  animation: loader-letter 3.2s infinite ease-in-out;
+  animation-delay: calc(var(--i) * .16s);
 }
 
 @keyframes loader-letter {
-  0%   { opacity: 0; }
-  5%   { opacity: 1; color: #fff; text-shadow: 0 0 6px #e84011; transform: scale(1.1) translateY(-2px); }
-  20%  { opacity: .2; }
-  100% { opacity: 0; }
+  0%, 100% { opacity: .15; }
+  18%      { opacity: 1; color: #fff; text-shadow: 0 0 8px #e84011; transform: translateY(-3px); }
+  40%      { opacity: .35; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loader::after { animation: none; opacity: 0; }
-  .loader-letter { animation: none; opacity: .8; }
+  .lb-spinner.running .loader::after { animation: none; opacity: 0; }
+  .lb-spinner.running .loader-letter { animation: none; opacity: .8; }
+  .lightbox .lb-inner img, .lightbox .lb-caption { transition: opacity .2s; }
+  .lightbox .lb-inner img.loading { transform: none; }
 }
 
-.lb-inner img.loading { opacity: 0; }
+/* Hide instantly (no transition) while loading, then fade/scale in on reveal */
+.lb-inner img.loading { opacity: 0; transform: scale(.97); transition: none; }
 /* Hide the caption until the image is ready, so it doesn't sit on top of the loader */
-.lb-inner img.loading + .lb-caption { visibility: hidden; }
+.lb-caption { transition: opacity .45s ease .1s; }
+.lb-inner img.loading + .lb-caption { opacity: 0; transition: none; }
 
 .lb-caption {
   color: rgba(255,255,255,.8);

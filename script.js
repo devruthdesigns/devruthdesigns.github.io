@@ -163,23 +163,69 @@ function openLightbox(idx) {
 function closeLightbox() {
   lightbox.classList.remove("open");
   document.body.style.overflow = "";
+  // Cancel any in-flight load and drop the old image, so it can't flash
+  // the next time the lightbox opens.
+  lbLoadToken++;
+  hideLoader();
+  lbImg.classList.add("loading");
+  lbImg.removeAttribute("src");
+}
+
+// Each load gets a token; a newer load (or closing) invalidates older ones,
+// so a slow image can never pop in over the one the user actually picked.
+let lbLoadToken = 0;
+let loaderShowTimer = null;
+let loaderStopTimer = null;
+const LOADER_DELAY = 150;  // don't flash the loader for cached/fast images
+const LOADER_FADE  = 300;  // keep in sync with .lb-spinner transition
+
+function showLoader() {
+  clearTimeout(loaderStopTimer);
+  lbSpinner.classList.add("running", "active");
+}
+
+function hideLoader() {
+  clearTimeout(loaderShowTimer);
+  lbSpinner.classList.remove("active");
+  // stop the animation only after the fade-out has finished
+  clearTimeout(loaderStopTimer);
+  loaderStopTimer = setTimeout(() => lbSpinner.classList.remove("running"), LOADER_FADE);
 }
 
 function updateLightbox() {
   const item = visibleItems[lightboxIndex];
+  const token = ++lbLoadToken;
   lbCaption.textContent = `${item.title}  ·  ${CATEGORY_LABELS[item.category]}`;
   lbPrev.style.display = lightboxIndex > 0 ? "flex" : "none";
   lbNext.style.display = lightboxIndex < visibleItems.length - 1 ? "flex" : "none";
 
+  // Hide the current image immediately, show the loader only if loading takes a moment
   lbImg.classList.add("loading");
-  lbSpinner.classList.add("active");
-  lbImg.onload = lbImg.onerror = () => {
-    lbSpinner.classList.remove("active");
-    lbImg.classList.remove("loading");
-    lbImg.onload = lbImg.onerror = null;
-  };
-  lbImg.src = IMAGE_BASE + item.file;
-  lbImg.alt = item.title;
+  clearTimeout(loaderShowTimer);
+  loaderShowTimer = setTimeout(() => {
+    if (token === lbLoadToken) showLoader();
+  }, LOADER_DELAY);
+
+  // Load and fully decode off-screen first, then swap it in. Swapping only
+  // after decode avoids the browser briefly painting the previous image.
+  const src = IMAGE_BASE + item.file;
+  const pre = new Image();
+  pre.src = src;
+  const ready = pre.decode
+    ? pre.decode()
+    : new Promise((res, rej) => { pre.onload = res; pre.onerror = rej; });
+
+  ready.catch(() => {}).then(() => {
+    if (token !== lbLoadToken) return;
+    lbImg.src = src;
+    lbImg.alt = item.title;
+    // wait a frame so the new image is painted before fading it in
+    requestAnimationFrame(() => {
+      if (token !== lbLoadToken) return;
+      hideLoader();
+      lbImg.classList.remove("loading");
+    });
+  });
 }
 
 lbClose.addEventListener("click", closeLightbox);
