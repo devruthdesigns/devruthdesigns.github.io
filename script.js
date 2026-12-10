@@ -63,8 +63,11 @@ function getFiltered() {
   });
 }
 
-function render() {
+function render({ resetScroll = false } = {}) {
   visibleItems = getFiltered();
+  // A filter change shrinks the grid; if the page is still scrolled down, the
+  // results end up hidden behind the sticky header/filter bar. Jump to top.
+  if (resetScroll && window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
 
   grid.innerHTML = "";
   noResults.style.display = visibleItems.length ? "none" : "flex";
@@ -132,7 +135,7 @@ document.querySelectorAll(".cat-option").forEach(option => {
     option.classList.add("active");
     categoryDropdown.classList.remove("open");
     categoryBtn.classList.remove("open");
-    render();
+    render({ resetScroll: true });
   });
 });
 
@@ -140,7 +143,7 @@ document.querySelectorAll(".cat-option").forEach(option => {
 searchInput.addEventListener("input", () => {
   searchQuery = searchInput.value;
   searchClear.classList.toggle("visible", searchQuery.length > 0);
-  render();
+  render({ resetScroll: true });
 });
 
 searchClear.addEventListener("click", () => {
@@ -148,7 +151,7 @@ searchClear.addEventListener("click", () => {
   searchQuery = "";
   searchClear.classList.remove("visible");
   searchInput.focus();
-  render();
+  render({ resetScroll: true });
 });
 
 
