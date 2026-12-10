@@ -376,6 +376,8 @@ body {
 }
 
 .lb-inner img.loading { opacity: 0; }
+/* Hide the caption until the image is ready, so it doesn't sit on top of the spinner */
+.lb-inner img.loading + .lb-caption { visibility: hidden; }
 
 .lb-caption {
   color: rgba(255,255,255,.8);
