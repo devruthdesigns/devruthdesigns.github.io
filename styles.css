@@ -339,44 +339,79 @@ body {
 }
 .lb-spinner.active { display: flex; }
 
-.spinner {
+/* Lightbox loader: "Ruth Designs" letters with a brand-colour shimmer */
+.loader-wrapper {
   position: relative;
-  width: 60px;
-  height: 60px;
   display: flex;
-  justify-content: center;
   align-items: center;
-  border-radius: 50%;
+  justify-content: center;
+  height: 120px;
+  padding: 0 24px;
+  font-size: clamp(28px, 7vw, 52px);
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: #fff;
+  user-select: none;
 }
-.spinner span {
-  position: absolute;
-  top: 50%;
-  left: var(--left);
-  width: 35px;
-  height: 7px;
-  transform: rotate(90deg);
-  animation: dominos 1s ease infinite;
-  box-shadow: 2px 2px 3px 0px rgba(0,0,0,.6);
-}
-.spinner span:nth-child(odd)  { background: #A60031; }
-.spinner span:nth-child(even) { background: #CB9A38; }
-.spinner span:nth-child(1) { --left: 80px; animation-delay: 0.125s; }
-.spinner span:nth-child(2) { --left: 70px; animation-delay: 0.3s; }
-.spinner span:nth-child(3) { --left: 60px; animation-delay: 0.425s; }
-.spinner span:nth-child(4) { --left: 50px; animation-delay: 0.54s; }
-.spinner span:nth-child(5) { --left: 40px; animation-delay: 0.665s; }
-.spinner span:nth-child(6) { --left: 30px; animation-delay: 0.79s; }
-.spinner span:nth-child(7) { --left: 20px; animation-delay: 0.915s; }
-.spinner span:nth-child(8) { --left: 10px; animation-delay: 0s; }
 
-@keyframes dominos {
-  50%  { opacity: 0.7; }
-  75%  { transform: rotate(0deg); }
-  80%  { opacity: 1; }
+.loader {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  mask: repeating-linear-gradient(90deg, transparent 0, transparent 6px, black 7px, black 8px);
+  -webkit-mask: repeating-linear-gradient(90deg, transparent 0, transparent 6px, black 7px, black 8px);
+}
+
+.loader::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 50% 50%, #e84011 0%, transparent 50%),
+    radial-gradient(circle at 45% 45%, #a60031 0%, transparent 45%),
+    radial-gradient(circle at 55% 55%, #cb9a38 0%, transparent 45%),
+    radial-gradient(circle at 45% 55%, #a60031 0%, transparent 45%),
+    radial-gradient(circle at 55% 45%, #e84011 0%, transparent 45%);
+  mask: radial-gradient(circle at 50% 50%, transparent 0%, transparent 10%, black 25%);
+  -webkit-mask: radial-gradient(circle at 50% 50%, transparent 0%, transparent 10%, black 25%);
+  animation: loader-sweep 2s infinite alternate, loader-flash 4s infinite;
+  animation-timing-function: cubic-bezier(0.6, 0.8, 0.5, 1);
+}
+
+@keyframes loader-sweep {
+  0%   { transform: translateX(-55%); }
+  100% { transform: translateX(55%); }
+}
+
+@keyframes loader-flash {
+  0%, 100% { opacity: 0; }
+  15%      { opacity: 1; }
+  65%      { opacity: 0; }
+}
+
+.loader-letter {
+  display: inline-block;
+  position: relative;
+  z-index: 2;
+  opacity: 0;
+  animation: loader-letter 4s infinite linear;
+  animation-delay: calc(.1s + var(--i) * .105s);
+}
+
+@keyframes loader-letter {
+  0%   { opacity: 0; }
+  5%   { opacity: 1; color: #fff; text-shadow: 0 0 6px #e84011; transform: scale(1.1) translateY(-2px); }
+  20%  { opacity: .2; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader::after { animation: none; opacity: 0; }
+  .loader-letter { animation: none; opacity: .8; }
 }
 
 .lb-inner img.loading { opacity: 0; }
-/* Hide the caption until the image is ready, so it doesn't sit on top of the spinner */
+/* Hide the caption until the image is ready, so it doesn't sit on top of the loader */
 .lb-inner img.loading + .lb-caption { visibility: hidden; }
 
 .lb-caption {
