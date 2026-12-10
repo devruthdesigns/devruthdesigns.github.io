@@ -25,7 +25,7 @@ CNAME               – ruthdesigns.in (GitHub Pages custom domain)
 All 145 portfolio items are defined in `public/items.json`. Each entry:
 
 ```js
-{ id: Number, title: String, category: String, file: String }
+{ id: Number, title: String, category: String, w: Number, h: Number, file: String }
 ```
 
 Categories: `"packaging"`, `"branding"`, `"social-media"`, `"banners"`
@@ -55,7 +55,7 @@ State variables: `activeCategory`, `searchQuery`, `visibleItems[]`, `lightboxInd
 ## Adding Portfolio Items
 
 1. Add full-res image to `public/images/`
-2. Add thumbnail to `public/thumbnails/`
+2. Add thumbnail (600px wide) to `public/thumbnails/` and record its pixel `w`/`h` in the entry (prevents layout jump on load)
 3. Append entry to `public/items.json` with next sequential `id`
 
 ## Contact Details (update in `index.html`)

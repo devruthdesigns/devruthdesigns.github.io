@@ -77,6 +77,8 @@ function render() {
     img.src = THUMB_BASE + item.file;
     img.alt = item.title;
     img.loading = "lazy";
+    // Reserve the card's final height before the thumbnail downloads
+    if (item.w && item.h) { img.width = item.w; img.height = item.h; }
 
     const overlay = document.createElement("div");
     overlay.className = "card-overlay";
