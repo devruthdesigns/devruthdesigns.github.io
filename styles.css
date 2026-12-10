@@ -239,6 +239,7 @@ body {
   height: auto;
   display: block;
   opacity: 0;
+  color: transparent; /* hide the browser's alt-text fallback while loading or on error */
   transition: opacity .4s ease, transform .4s ease;
 }
 
