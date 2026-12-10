@@ -13,11 +13,14 @@ const CATEGORY_LABELS = {
 
 // ── Scroll reveal observer ──
 const revealObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry, i) => {
+  entries.forEach((entry) => {
     if (!entry.isIntersecting) return;
     const card = entry.target;
-    const delay = (parseInt(card.dataset.col || 0) % 6) * 60;
-    setTimeout(() => card.classList.add("visible"), delay);
+    const img = card.querySelector("img");
+    const show = () => card.classList.add("visible");
+    // Fade in once the thumbnail is actually ready, so the grey placeholder shows meanwhile
+    if (img.complete && img.naturalWidth) show();
+    else { img.addEventListener("load", show, { once: true }); img.addEventListener("error", show, { once: true }); }
     revealObserver.unobserve(card);
   });
 }, { threshold: 0.08, rootMargin: "0px 0px -20px 0px" });
@@ -71,7 +74,6 @@ function render() {
     const card = document.createElement("div");
     card.className = "card";
     card.dataset.idx = idx;
-    card.dataset.col = idx % 6;
 
     const img = document.createElement("img");
     img.src = THUMB_BASE + item.file;

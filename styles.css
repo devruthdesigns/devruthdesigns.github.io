@@ -231,22 +231,18 @@ body {
   position: relative;
   background: #ddd;
   display: block;
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity .5s ease, transform .5s ease;
 }
 
-.card.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
+/* Placeholder (grey card bg) is always shown; only the image fades in */
 .card img {
   width: 100%;
   height: auto;
   display: block;
-  transition: transform .4s ease;
+  opacity: 0;
+  transition: opacity .4s ease, transform .4s ease;
 }
+
+.card.visible img { opacity: 1; }
 
 .card:hover img { transform: scale(1.04); }
 
